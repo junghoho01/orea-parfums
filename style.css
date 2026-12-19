@@ -608,3 +608,9 @@ dialog h2 {
     top: 35%;
   }
 }
+
+@media(max-width:760px){
+  .scene:after { display:none }
+  .scene > .flacon { will-change: transform }
+  .art { contain:paint }
+}

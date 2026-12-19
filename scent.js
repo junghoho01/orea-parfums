@@ -53,6 +53,7 @@ let selected = 0,
   pending = false;
 const frames = Array.from({ length: 40 }, (_, i) => {
   const image = new Image();
+  image.decoding = "async";
   image.onload = requestDraw;
   image.src = "glass/" + i + ".webp";
   return image;
@@ -114,8 +115,9 @@ scents.forEach((d, i) => {
 // Draw each petal as a fan of curved ink lines on a transparent plate.
 function botanical(seed) {
   const plate = document.createElement("canvas");
-  plate.width = plate.height = 1200;
+  plate.width = plate.height = innerWidth <= 760 ? 640 : 1200;
   const pen = plate.getContext("2d");
+  pen.scale(plate.width / 1200, plate.height / 1200);
   pen.translate(600, 600);
   const random = () => {
     seed = (seed * 16807) % 2147483647;
@@ -163,10 +165,15 @@ function botanical(seed) {
   return plate;
 }
 flowers = [botanical(473), botanical(215)];
+let lastPainting = "";
 function resize() {
-  const ratio = Math.min(1.6, devicePixelRatio);
-  art.width = scene.clientWidth * ratio;
-  art.height = scene.clientHeight * ratio;
+  const ratio = Math.min(innerWidth <= 760 ? 1 : 1.6, devicePixelRatio);
+  const width = Math.round(scene.clientWidth * ratio);
+  const height = Math.round(scene.clientHeight * ratio);
+  if (width === art.width && height === art.height) return;
+  lastPainting = "";
+  art.width = width;
+  art.height = height;
   requestDraw();
 }
 function bloom(x, y, width, angle, index) {
@@ -191,6 +198,7 @@ function draw() {
   const p = clamp(
     -$("#story").getBoundingClientRect().top / ($("#story").offsetHeight - H),
   );
+  if (!W || !H) return;
   const turn = reduced.matches ? +(p > 0.2) : ease((p - 0.015) / 0.32);
   const exit = ease(p / 0.16),
     dark = ease((p - 0.19) / 0.14),
@@ -261,6 +269,15 @@ function draw() {
     "translateY(-50%) translateY(" +
     (reduced.matches ? 0 : 28 - 56 * step) +
     "px)";
+  // Keep the two phone backgrounds still while the glass turns.
+  // Only repaint when the palette, size or light/dark scene changes.
+  const painting = [mobile, selected, mobile ? dark > .5 : p].join(":");
+  if (lastPainting === painting) return;
+  lastPainting = painting;
+  paintFlowers(mobile ? 0 : p, mobile ? Number(dark > .5) : dark,
+    mobile ? Number(dark > .5) : move, mobile ? 0 : end);
+}
+function paintFlowers(p, dark, move, end) {
   ctx.clearRect(0, 0, art.width, art.height);
   const t = reduced.matches ? 0 : p;
   art.style.filter = scents[selected][5];
