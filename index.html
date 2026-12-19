@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oréa Parfums — A study in scent</title>
+    <meta
+      name="description"
+      content="Explore three imaginary fragrances in a scroll-driven study of glass, flowers and colour. An independent design concept."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="scent.js"></script>
+  </head>
+  <body>
+    <main>
+      <div id="story">
+        <div class="scene">
+          <header>
+            <a href="#collection" class="collection"
+              ><span class="grid"></span> Collection</a
+            ><a href="#story" class="logo">ORÉA</a
+            ><button id="find">Scent finder <span>↗</span></button>
+          </header>
+          <div class="aura"></div>
+          <div class="art" aria-hidden="true"><canvas></canvas></div>
+          <div class="cover">
+            <div class="edition">Eau de parfum &nbsp; · &nbsp; N° 01</div>
+            <h1 aria-live="polite"><span>Peau</span> <em>Rose</em></h1>
+          </div>
+          <div class="shadow"></div>
+          <div
+            class="flacon"
+            role="img"
+            aria-label="A round perfume bottle with a ribbed black cap"
+          >
+            <div class="spray"></div>
+            <div class="neck"></div>
+            <div class="cap"></div>
+            <img src="glass/0.webp" alt="" fetchpriority="high" />
+            <div class="print">
+              ORÉA<small>Peau Rose</small><sub>EAU DE PARFUM</sub>
+            </div>
+          </div>
+          <div class="notes">
+            <div class="eyebrow"></div>
+            <h2></h2>
+            <p></p>
+          </div>
+          <div class="meter"><i></i><i></i><i></i></div>
+          <div class="bottom">
+            <div class="description">
+              <strong>Floral &nbsp; / &nbsp; Musk</strong
+              ><span>50 ml &nbsp; · &nbsp; 1.7 fl oz</span>
+            </div>
+            <a href="#unfold" class="scroll"
+              ><span>Scroll to unfold</span><b>↓</b></a
+            >
+            <div class="controls">
+              <button aria-label="Previous fragrance">←</button
+              ><span>01 / 03</span
+              ><button aria-label="Next fragrance">→</button>
+            </div>
+          </div>
+          <a class="skip" href="#collection">View collection ↓</a>
+        </div>
+        <div id="unfold"></div>
+      </div>
+      <section id="collection">
+        <div class="eyebrow">Oréa Parfums &nbsp; / &nbsp; The collection</div>
+        <h2>Three <em>moods.</em></h2>
+        <div class="shelf"></div>
+        <button class="quiz">Find your scent ↗</button>
+      </section>
+    </main>
+    <footer>
+      <a class="logo" href="#story">ORÉA</a
+      ><small>Fictional fragrance house · Portfolio concept</small
+      ><a href="#story">Back to top ↑</a>
+    </footer>
+    <dialog aria-labelledby="question">
+      <button class="close" aria-label="Close">×</button>
+      <div class="eyebrow">Scent finder</div>
+      <h2 id="question">Choose a moment.</h2>
+      <div class="choices"></div>
+    </dialog>
+  </body>
+</html>
