@@ -8,8 +8,8 @@
       name="description"
       content="透过玻璃、花朵与色彩，探索三款虚构香水的香调。"
     />
-    <link rel="stylesheet" href="../style.css?v=4" />
-    <script defer src="../scent.js?v=4"></script>
+    <link rel="stylesheet" href="../style.css?v=5" />
+    <script defer src="../scent.js?v=5"></script>
   </head>
   <body>
     <main>
@@ -19,7 +19,13 @@
             <a href="#collection" class="collection"
               ><span class="grid"></span> 香水系列</a
             ><a href="#story" class="logo">ORÉA</a
-            ><a class="language" lang="en" hreflang="en" href="../">EN</a><button id="find">寻香 <span>↗</span></button>
+            ><button id="sound" aria-label="喷雾音效" title="喷雾音效" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+                <path class="muted" d="m16 10 5 5m0-5-5 5"/>
+                <path class="audible" d="M16 8q4 4 0 8M19 5q7 7 0 14"/>
+              </svg>
+            </button><a class="language" lang="en" hreflang="en" href="../">EN</a><button id="find">寻香 <span>↗</span></button>
           </header>
           <div class="aura"></div>
           <div class="art" aria-hidden="true"><canvas></canvas></div>
@@ -61,6 +67,7 @@
               ><button aria-label="下一款香水">→</button>
             </div>
           </div>
+          <button id="again" hidden>再次喷洒</button>
           <a class="skip" href="#collection">浏览系列 ↓</a>
         </div>
         <div id="unfold"></div>

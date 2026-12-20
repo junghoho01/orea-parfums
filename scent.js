@@ -211,57 +211,176 @@ function requestDraw() {
     requestAnimationFrame(draw);
   }
 }
-// A local canvas follows the pump through the bottle's rotation and scaling.
+// Sound is unlocked by a tap. Shape a short rush of filtered air with a
+// quieter, higher-frequency tail and a tiny mechanical click at the start.
+const sound = $("#sound");
+let audio, sample, voice, enabled = false;
+function hiss() {
+  if (!enabled || audio.state !== "running" || document.hidden) return;
+  voice?.stop();
+  voice = audio.createBufferSource();
+  voice.buffer = sample;
+  voice.connect(audio.destination);
+  voice.start();
+}
+function silence() {
+  enabled = false;
+  voice?.stop();
+  sound.setAttribute("aria-pressed", "false");
+}
+sound.onclick = async () => {
+  if (enabled) return silence();
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    const resumed = audio.resume();
+    if (!sample) {
+      const rate = audio.sampleRate;
+      sample = audio.createBuffer(1, Math.round(rate * .68), rate);
+      const data = sample.getChannelData(0);
+      let low = 0, high = 0;
+      for (let i = 0; i < data.length; i++) {
+        const t = i / rate, noise = Math.random() * 2 - 1;
+        low += (noise - low) * (1 - Math.exp(-9000 / rate));
+        high += (noise - high) * (1 - Math.exp(-(35000 - 18000 * t) / rate));
+        const air = ease(t / .035) * Math.exp(-3.6 * t) * (1 - ease((t - .30) / .38));
+        data[i] = .19 * (high - low) * air + .024 * Math.sin(5900 * t) * Math.exp(-165 * t);
+      }
+    }
+    enabled = true;
+    await resumed;
+    if (!enabled || document.hidden || audio.state !== "running") return silence();
+    sound.setAttribute("aria-pressed", "true");
+    if (canSpray && !reduced.matches) release();
+    else hiss();
+  } catch {
+    silence();
+    sound.title = zh ? "声音暂不可用" : "Sound unavailable";
+  }
+};
+
+// Mist lives in scene coordinates. Once airborne, droplets drift independently
+// of the rotating glass. Cache soft particles to avoid per-frame blur filters.
 const pump = bottle.querySelector(".spray");
+const replay = $("#again");
 const mist = document.createElement("canvas");
-mist.width = 840;
-mist.height = 360;
+mist.className = "mist";
 mist.setAttribute("aria-hidden", "true");
-pump.append(mist);
-const sprayCtx = mist.getContext("2d");
-let seed = 512;
-const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-const drops = Array.from({length: 540}, () => ({
-  delay: random() * .31, speed: .55 + random() * .45,
-  spread: (random() + random() - 1) * .43,
-  radius: .4 + random() ** 4 * 2.4,
-}));
-function atomize(p) {
-  const t = (p - (p >= .715 ? .715 : p >= .515 ? .515 : .355)) / .155;
-  if (reduced.matches || t <= 0 || t >= 1) {
-    mist.hidden = true;
-    pump.style.transform = "";
-    return;
+mist.hidden = true;
+bottle.after(mist);
+const pen = mist.getContext("2d");
+const sprites = ["255,223,233", "255,234,191", "213,238,255"].map(rgb => {
+  const img = document.createElement("canvas");
+  img.width = img.height = 96;
+  const g = img.getContext("2d");
+  const fog = g.createRadialGradient(48,48,0,48,48,48);
+  fog.addColorStop(0, "rgba("+rgb+",.9)");
+  fog.addColorStop(.45, "rgba("+rgb+",.43)");
+  fog.addColorStop(1, "rgba("+rgb+",0)");
+  g.fillStyle = fog;
+  g.fillRect(0,0,96,96);
+  return img;
+});
+let bursts = [], mistFrame = 0, canSpray = false, lastBand = -1;
+let lastRelease = -Infinity, lastDraw = 0;
+function stopMist() {
+  cancelAnimationFrame(mistFrame);
+  mistFrame = 0;
+  bursts = [];
+  mist.hidden = true;
+  pump.style.transform = "";
+  voice?.stop();
+}
+function release() {
+  const now = performance.now();
+  if (!canSpray || document.hidden || reduced.matches || now - lastRelease < 350) return;
+  lastRelease = now;
+  const W = scene.clientWidth, H = scene.clientHeight;
+  const phone = W <= 760;
+  const ratio = Math.min(devicePixelRatio, phone ? 1.5 : 1.25, 1440/W);
+  const w = Math.round(W * ratio), h = Math.round(H * ratio * .78);
+  if (mist.width !== w || mist.height !== h) {
+    mist.width = w;
+    mist.height = h;
+    pen.setTransform(ratio,0,0,ratio,0,0);
   }
+  const random = Math.random;
+  const span = Math.min(W * (phone ? .59 : .52), H * .95);
+  const particles = Array.from({length: phone ? 415 : 690}, (_,i) => {
+    const fog = i < (phone ? 68 : 94);
+    return {
+      fog, delay: random() * .31, speed: .4 + random() * .64,
+      slope: (random()+random()-1) * .46 - (phone ? .21 : .14),
+      life: fog ? 2.15+random()*1.1 : .55+random()*1.35,
+      size: fog ? .085+random()*.11 : .42+random()**4*1.45,
+      swirl: random()*6.28, x: null, y: null,
+    };
+  });
+  bursts.push({start:now, particles, span, sprite:sprites[selected]});
+  if (bursts.length > 2) bursts.shift();
   mist.hidden = false;
-  const press = ease(t * 12) * (1 - ease((t - .27) * 6));
-  pump.style.transform = "translate(-50%," + press * 14 + "%)";
-  const c = sprayCtx;
-  c.clearRect(0,0,840,360);
-  const color = ["255,207,221","255,222,157","198,231,255"][selected];
-  for (let i=0;i<14;i++) {
-    const age = t-i*.021;
-    if (age<=0) continue;
-    const x = 835-790*age, y = 185-70*age+9*Math.sin(i+age*6);
-    const r = 9+150*age;
-    const g = c.createRadialGradient(x,y,0,x,y,r);
-    g.addColorStop(0,"rgba("+color+",.18)");
-    g.addColorStop(1,"rgba("+color+",0)");
-    c.globalAlpha = (1-age)**2;
-    c.fillStyle=g;
-    c.fillRect(x-r,y-r,r*2,r*2);
-  }
-  c.fillStyle = "#fff8ef";
-  for(const d of drops){
-    const age=(t-d.delay)/(1-d.delay);
-    if(age<=0) continue;
-    const distance=800*d.speed*(1-(1-age)**1.6);
-    c.globalAlpha=(1-age)**1.6;
-    c.beginPath();
-    c.arc(836-distance,180+distance*(d.spread-.085)+40*age*age,d.radius,0,Math.PI*2);
-    c.fill();
+  if (!mistFrame) mistFrame = requestAnimationFrame(disperse);
+  hiss();
+}
+function disperse(now) {
+  mistFrame = requestAnimationFrame(disperse);
+  if (now-lastDraw < 16) return;
+  lastDraw = now;
+  bursts = bursts.filter(b => now-b.start < 3600);
+  if (!bursts.length) return stopMist();
+  const t = (now-lastRelease)/1000;
+  let x, y;
+  if (t < .55) {
+    const press = ease(t/.07) * (1-ease((t-.21)/.24));
+    pump.style.transform = "translate(-50%," + press*17 + "%)";
+    const nozzle = pump.getBoundingClientRect(), rect = scene.getBoundingClientRect();
+    x = nozzle.left + nozzle.width*.5 - rect.left;
+    y = nozzle.top + nozzle.height*.40 - rect.top;
+  } else pump.style.transform = "";
+  pen.clearRect(0,0,mist.width*2,mist.height*2);
+  pen.fillStyle = "#fff9ee";
+  for (const burst of bursts) {
+    const elapsed = (now-burst.start)/1000;
+    for (const d of burst.particles) {
+      const age = elapsed - d.delay;
+      if (age < 0 || age >= d.life) continue;
+      if (d.x === null) {
+        if (x === undefined || elapsed > .55) continue;
+        d.x = x; d.y = y;
+      }
+      const f = age/d.life;
+      const distance = burst.span*d.speed*(1-Math.exp(-3.35*age));
+      const drift = Math.sin(d.swirl+age*2.2)*distance*f*.17;
+      const px = d.x-distance+drift;
+      const py = d.y+distance*d.slope+drift+(d.fog ? -.14 : .22)*burst.span*f*f;
+      if (d.fog) {
+        const r = 3+distance*d.size+burst.span*f*.14;
+        pen.globalAlpha = .16*(1-ease(f));
+        pen.drawImage(burst.sprite,px-r,py-r,r*2,r*2);
+      } else {
+        pen.globalAlpha = .89*(1-f)**1.5;
+        pen.fillRect(px,py,d.size*(1+2*Math.exp(-10*age)),d.size);
+      }
+    }
   }
 }
+function atomize(p) {
+  canSpray = p >= .35 && p < .89 && !reduced.matches;
+  replay.hidden = !canSpray;
+  if (!canSpray) {
+    if (bursts.length) stopMist();
+    if (p < .31 || p > .94) lastBand = -1;
+    return;
+  }
+  const band = p < .515 ? 0 : p < .715 ? 1 : 2;
+  if (band !== lastBand && (band > lastBand || p < [.515,.715][band]-.024)) {
+    lastBand = band;
+    release();
+  }
+}
+replay.onclick = release;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { stopMist(); silence(); }
+});
 function draw() {
   pending = false;
   const H = scene.clientHeight,
