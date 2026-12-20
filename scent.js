@@ -211,6 +211,57 @@ function requestDraw() {
     requestAnimationFrame(draw);
   }
 }
+// A local canvas follows the pump through the bottle's rotation and scaling.
+const pump = bottle.querySelector(".spray");
+const mist = document.createElement("canvas");
+mist.width = 840;
+mist.height = 360;
+mist.setAttribute("aria-hidden", "true");
+pump.append(mist);
+const sprayCtx = mist.getContext("2d");
+let seed = 512;
+const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const drops = Array.from({length: 540}, () => ({
+  delay: random() * .31, speed: .55 + random() * .45,
+  spread: (random() + random() - 1) * .43,
+  radius: .4 + random() ** 4 * 2.4,
+}));
+function atomize(p) {
+  const t = (p - (p >= .715 ? .715 : p >= .515 ? .515 : .355)) / .155;
+  if (reduced.matches || t <= 0 || t >= 1) {
+    mist.hidden = true;
+    pump.style.transform = "";
+    return;
+  }
+  mist.hidden = false;
+  const press = ease(t * 12) * (1 - ease((t - .27) * 6));
+  pump.style.transform = "translate(-50%," + press * 14 + "%)";
+  const c = sprayCtx;
+  c.clearRect(0,0,840,360);
+  const color = ["255,207,221","255,222,157","198,231,255"][selected];
+  for (let i=0;i<14;i++) {
+    const age = t-i*.021;
+    if (age<=0) continue;
+    const x = 835-790*age, y = 185-70*age+9*Math.sin(i+age*6);
+    const r = 9+150*age;
+    const g = c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,"rgba("+color+",.18)");
+    g.addColorStop(1,"rgba("+color+",0)");
+    c.globalAlpha = (1-age)**2;
+    c.fillStyle=g;
+    c.fillRect(x-r,y-r,r*2,r*2);
+  }
+  c.fillStyle = "#fff8ef";
+  for(const d of drops){
+    const age=(t-d.delay)/(1-d.delay);
+    if(age<=0) continue;
+    const distance=800*d.speed*(1-(1-age)**1.6);
+    c.globalAlpha=(1-age)**1.6;
+    c.beginPath();
+    c.arc(836-distance,180+distance*(d.spread-.085)+40*age*age,d.radius,0,Math.PI*2);
+    c.fill();
+  }
+}
 function draw() {
   pending = false;
   const H = scene.clientHeight,
@@ -260,6 +311,7 @@ function draw() {
     ")";
   $(".cap").style.transform =
     "translate(-50%," + -open * 88 + "%) rotate(" + wave * 12 + "deg)";
+  atomize(p);
   $(".cover").style.opacity = 1 - exit;
   $(".cover").style.transform =
     "scale(" + (reduced.matches ? 1 : 1 + exit * 0.55) + ")";

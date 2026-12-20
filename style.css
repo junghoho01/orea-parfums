@@ -640,3 +640,18 @@ header .language:hover { text-decoration: underline; text-underline-offset: 5px;
   header .grid { display: block; margin: 10px; }
   :lang(zh) #collection h2 em { display: block; }
 }
+.spray canvas {
+  position: absolute;
+  inset: auto 50% auto auto;
+  top: 40%;
+  width: 145cqw;
+  height: 62.14cqw;
+  transform: translateY(-50%) rotate(7deg);
+  transform-origin: right center;
+  z-index: 1;
+  pointer-events: none;
+}
+.spray canvas[hidden] { display: none; }
+@media(max-width:760px) {
+  .spray canvas { width: 108cqw; height: 46.28cqw; }
+}
