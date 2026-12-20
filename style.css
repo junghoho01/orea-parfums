@@ -614,3 +614,29 @@ dialog h2 {
   .scene > .flacon { will-change: transform }
   .art { contain:paint }
 }
+
+/* Language navigation and Chinese typesetting */
+header .language {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 40px;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  margin-left: auto; margin-right: clamp(14px, 2vw, 34px);
+}
+header .language:hover { text-decoration: underline; text-underline-offset: 5px; }
+:lang(zh) p { line-height: 1.7; letter-spacing: 0; }
+
+:lang(zh) :is(h2, h2 em) { font-style: normal; line-height: 1.25; letter-spacing: 0; }
+:lang(zh) #collection h2 { font-size: 8vw; }
+:lang(zh) #question { font-size: clamp(22px, 4vw, 42px); }
+@media (max-width: 640px) {
+  header .language { order: -1; margin: 0; }
+  header .collection { order: -2; gap: 0; }
+  header #find { margin-left: auto; }
+  header .collection { font-size: 0; }
+  header .grid { display: block; margin: 10px; }
+  :lang(zh) #collection h2 em { display: block; }
+}

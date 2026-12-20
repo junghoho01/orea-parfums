@@ -1,3 +1,4 @@
+const zh = document.documentElement.lang === "zh-Hans";
 const $ = (s) => document.querySelector(s);
 const scents = [
   [
@@ -40,6 +41,26 @@ const scents = [
     ["Vetiver", "Cool earth and the dark roots of wild grass."],
   ],
 ];
+if (zh) {
+  const blends = [
+    ["花香 / 麝香", "午夜过后的丝绒卡座",
+      ["粉红胡椒", "一丝辛辣在舌尖跳开，像第一口气泡酒。"],
+      ["玫瑰", "柔软的花瓣，夹在情书的字里行间。"],
+      ["肌肤麝香", "借来的衬衫，衣领上还留着一缕暖意。"]],
+    ["木质 / 琥珀", "洒满阳光的书房",
+      ["柑橘", "一缕橘皮在午后的光线里打着卷。"],
+      ["雪松", "干燥的木屑香，图书馆里的静谧。"],
+      ["琥珀", "日落许久，仍有一抹金色的暖意。"]],
+    ["海洋 / 绿意", "沿着海岸漫步",
+      ["海盐", "凉风携着细盐，轻轻掠过沙丘。"],
+      ["鸢尾", "小径旁，一朵蓝花舒展，散出淡淡粉香。"],
+      ["香根草", "湿凉的泥土，野草深色的根须。"]],
+  ];
+  blends.forEach(([family, ...notes], i) => {
+    scents[i][2] = family;
+    scents[i].splice(6, 4, ...notes);
+  });
+}
 const root = document.documentElement,
   scene = $(".scene"),
   bottle = $(".flacon"),
@@ -55,7 +76,7 @@ const frames = Array.from({ length: 40 }, (_, i) => {
   const image = new Image();
   image.decoding = "async";
   image.onload = requestDraw;
-  image.src = "glass/" + i + ".webp";
+  image.src = (zh ? "../glass/" : "glass/") + i + ".webp";
   return image;
 });
 const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -72,7 +93,7 @@ function select(i) {
   $("h1 em").textContent = d[1];
   $("h1").style.fontSize = selected === 2 ? "min(11.9vw, 22svh)" : "";
   $(".print small").textContent = d[0] + " " + d[1];
-  $(".edition").textContent = "Eau de parfum  ·  N° 0" + (selected + 1);
+  $(".edition").textContent = (zh ? "浓香水 · N° 0" : "Eau de parfum  ·  N° 0") + (selected + 1);
   $(".description strong").textContent = d[2];
   $(".controls span").textContent = "0" + (selected + 1) + " / 03";
   previous = -1;
@@ -99,7 +120,7 @@ scents.forEach((d, i) => {
   tile.append(copy);
   button.append(tile, d[0] + " " + d[1]);
   const caption = document.createElement("small");
-  caption.textContent = d[2] + " · Explore ↗";
+  caption.textContent = d[2] + (zh ? " · 探索 ↗" : " · Explore ↗");
   button.append(caption);
   button.onclick = () => visit(i);
   $(".shelf").append(button);
@@ -255,7 +276,7 @@ function draw() {
   if (note !== previous) {
     const data = scents[selected][7 + note];
     $(".notes .eyebrow").textContent =
-      "0" + (note + 1) + " / " + ["Opening", "Heart", "Base"][note] + " note";
+      "0" + (note + 1) + " / " + (zh ? ["前调", "中调", "后调"][note] : ["Opening", "Heart", "Base"][note] + " note");
     $(".notes h2").textContent = data[0];
     $(".notes p").textContent = data[1];
     document

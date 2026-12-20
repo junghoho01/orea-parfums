@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oréa Parfums — 寻香之旅</title>
+    <meta
+      name="description"
+      content="透过玻璃、花朵与色彩，探索三款虚构香水的香调。"
+    />
+    <link rel="stylesheet" href="../style.css" />
+    <script defer src="../scent.js"></script>
+  </head>
+  <body>
+    <main>
+      <div id="story">
+        <div class="scene">
+          <header>
+            <a href="#collection" class="collection"
+              ><span class="grid"></span> 香水系列</a
+            ><a href="#story" class="logo">ORÉA</a
+            ><a class="language" lang="en" hreflang="en" href="../">EN</a><button id="find">寻香 <span>↗</span></button>
+          </header>
+          <div class="aura"></div>
+          <div class="art" aria-hidden="true"><canvas></canvas></div>
+          <div class="cover">
+            <div class="edition">浓香水 · N° 01</div>
+            <h1 aria-live="polite"><span>Peau</span> <em>Rose</em></h1>
+          </div>
+          <div class="shadow"></div>
+          <div
+            class="flacon"
+            role="img"
+            aria-label="配有黑色条纹瓶盖的圆形香水瓶"
+          >
+            <div class="spray"></div>
+            <div class="neck"></div>
+            <div class="cap"></div>
+            <img src="../glass/0.webp" alt="" fetchpriority="high" />
+            <div class="print">
+              ORÉA<small>Peau Rose</small><sub>EAU DE PARFUM</sub>
+            </div>
+          </div>
+          <div class="notes">
+            <div class="eyebrow"></div>
+            <h2></h2>
+            <p></p>
+          </div>
+          <div class="meter"><i></i><i></i><i></i></div>
+          <div class="bottom">
+            <div class="description">
+              <strong>花香 / 麝香</strong
+              ><span>50 ml · 1.7 fl oz</span>
+            </div>
+            <a href="#unfold" class="scroll"
+              ><span>滑动探索香调</span><b>↓</b></a
+            >
+            <div class="controls">
+              <button aria-label="上一款香水">←</button
+              ><span>01 / 03</span
+              ><button aria-label="下一款香水">→</button>
+            </div>
+          </div>
+          <a class="skip" href="#collection">浏览系列 ↓</a>
+        </div>
+        <div id="unfold"></div>
+      </div>
+      <section id="collection">
+        <div class="eyebrow">Oréa Parfums / 香水系列</div>
+        <h2>三款香， <em>三种心境。</em></h2>
+        <div class="shelf"></div>
+        <button class="quiz">寻找你的香气 ↗</button>
+      </section>
+    </main>
+    <footer>
+      <a class="logo" href="#story">ORÉA</a
+      ><small>虚构香水品牌 · 概念设计作品</small
+      ><a href="#story">回到顶部 ↑</a>
+    </footer>
+    <dialog aria-labelledby="question">
+      <button class="close" aria-label="关闭">×</button>
+      <div class="eyebrow">寻香</div>
+      <h2 id="question">选一个心动的瞬间。</h2>
+      <div class="choices"></div>
+    </dialog>
+  </body>
+</html>
